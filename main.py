@@ -10,6 +10,7 @@ Pseudocode: practice/sprint01/pseudocode.md (approved by the Council 2026-11-27)
 
 import csv
 from decimal import Decimal
+import sys
 
 
 def read_orders(csv_path):
@@ -143,9 +144,9 @@ def format_report(daily, malformed_count):
 def main():
     """Orchestrate the pipeline and print the report to stdout."""
     try:
-        rows = read_orders('data/main/orders_sample.csv')
+        rows = read_orders('data/orders_sample.csv')
     except FileNotFoundError:
-        raise FileNotFoundError ('The wrong file path! There is no file via the path, please, check!')
+        sys.exit("The file hasn't been found! Please, check the path!")
     rows = validate_rows(rows)
     rows = convert_amounts(rows)
     malformed_count = count_malformed(rows)
