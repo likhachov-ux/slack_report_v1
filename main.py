@@ -145,7 +145,7 @@ def main():
     try:
         rows = read_orders('data/main/orders_sample.csv')
     except FileNotFoundError:
-        raise ('The wrong file path! There is no file via the path, please, check!')
+        raise FileNotFoundError ('The wrong file path! There is no file via the path, please, check!')
     rows = validate_rows(rows)
     rows = convert_amounts(rows)
     malformed_count = count_malformed(rows)
