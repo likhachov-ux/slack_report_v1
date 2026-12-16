@@ -11,6 +11,7 @@ Pseudocode: practice/sprint01/pseudocode.md (approved by the Council 2026-11-27)
 import csv
 from decimal import Decimal
 import sys
+import logging
 
 
 def read_orders(csv_path):
@@ -143,15 +144,28 @@ def format_report(daily, malformed_count):
 
 def main():
     """Orchestrate the pipeline and print the report to stdout."""
+    logger = logging.getLogger(__name__)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+        handlers=[logging.FileHandler("run.log"), logging.StreamHandler()],
+        )
     try:
         rows = read_orders('data/orders_sample.csv')
+        logger.info(f'{len(rows)} rows has been read successfuly')
     except FileNotFoundError:
-        sys.exit("The file hasn't been found! Please, check the path!")
+        logger.exception("File not found!")
+        sys.exit("File not found! Please, check the path!")
     rows = validate_rows(rows)
+    logger.info("The file have passed validation")
     rows = convert_amounts(rows)
+    logger.info("The amount values have been converted to Decimal")
     malformed_count = count_malformed(rows)
+    logger.info("The rows with malformed values have been counted")
     daily = aggregate_daily(rows)
+    logger.info("The values from valid rows have been aggregated")
     report = format_report(daily, malformed_count)
+    logger.info("The report message has been formed")
     print(report)
 
 
