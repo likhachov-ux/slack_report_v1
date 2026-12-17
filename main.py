@@ -1,10 +1,10 @@
-"""slack_report_v0 — Sprint 1 assignment.
+"""slack_report_v1 — Sprint 2 assignment.
 
 Read an orders CSV -> validate rows -> convert amounts -> aggregate paid
 orders per day -> format a Slack-style daily summary -> print it.
 
-stdlib only (csv, decimal). No pandas, no third-party libs, no try/except
-(that is Sprint 2). Fill every # TODO body YOURSELF — zero LLM code.
+stdlib only (csv, decimal, sys, logging). No pandas, no third-party libs, added try/except and logging
+(Sprint 2). Fill every # TODO body YOURSELF — zero LLM code.
 Pseudocode: practice/sprint01/pseudocode.md (approved by the Council 2026-11-27).
 """
 
@@ -152,12 +152,13 @@ def main():
         )
     try:
         rows = read_orders('data/orders_sample.csv')
-        logger.info(f'{len(rows)} rows has been read successfuly')
+        logger.info(f'{len(rows)} rows have been read successfuly')
     except FileNotFoundError:
         logger.exception("File not found!")
         sys.exit("File not found! Please, check the path!")
     rows = validate_rows(rows)
-    logger.info("The file have passed validation")
+    passed = sum(row['Valid'] for row in rows)
+    logger.info(f"{passed} rows passed validation, {len(rows) - passed} rows are malformed")
     rows = convert_amounts(rows)
     logger.info("The amount values have been converted to Decimal")
     malformed_count = count_malformed(rows)
