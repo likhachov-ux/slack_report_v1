@@ -152,7 +152,7 @@ def main():
         )
     try:
         rows = read_orders('data/orders_sample.csv')
-        logger.info(f'{len(rows)} rows have been read successfuly')
+        logger.info(f'{len(rows)} rows have been read successfully')
     except FileNotFoundError:
         logger.exception("File not found!")
         sys.exit("File not found! Please, check the path!")
