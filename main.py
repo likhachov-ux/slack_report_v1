@@ -12,7 +12,9 @@ import csv
 from decimal import Decimal
 import sys
 import logging
-
+import requests
+import os
+from dotenv import load_dotenv
 
 def read_orders(csv_path):
     """Read the CSV file into a list of row dicts.
@@ -167,8 +169,20 @@ def main():
     logger.info("The values from valid rows have been aggregated")
     report = format_report(daily, malformed_count)
     logger.info("The report message has been formed")
+    load_dotenv()
+    try:
+        url = os.environ["SLACK_WEBHOOK_URL"]
+        logger.info("Get Slack Webhook url successfully")
+    except KeyError:
+        url = None
+        logger.exception("Slack Webhook URL not found, please, check!")
+    try:
+        r = requests.post(url, json = {"text" : report}, timeout = 10)
+        logger.info("The report sent to Slack successfully")
+        r.raise_for_status()
+    except requests.exceptions.RequestException as e:
+        logger.error(f"Slack request failed: {type(e).__name__}: {e}")
     print(report)
-
 
 if __name__ == '__main__':
     main()
