@@ -3,7 +3,7 @@
 Read an orders CSV -> validate rows -> convert amounts -> aggregate paid
 orders per day -> format a Slack-style daily summary -> print it.
 
-stdlib only (csv, decimal, sys, logging). No pandas, no third-party libs, added try/except and logging
+stdlib only (csv, decimal, sys, logging). No pandas, dotenv & requests libs, added try/except and logging
 (Sprint 2). Fill every # TODO body YOURSELF — zero LLM code.
 Pseudocode: practice/sprint01/pseudocode.md (approved by the Council 2026-11-27).
 """
@@ -172,16 +172,19 @@ def main():
     load_dotenv()
     try:
         url = os.environ["SLACK_WEBHOOK_URL"]
-        logger.info("Get Slack Webhook url successfully")
+        logger.info("Retrieved Slack webhook URL")
     except KeyError:
         url = None
-        logger.exception("Slack Webhook URL not found, please, check!")
-    try:
-        r = requests.post(url, json = {"text" : report}, timeout = 10)
-        logger.info("The report sent to Slack successfully")
-        r.raise_for_status()
-    except requests.exceptions.RequestException as e:
-        logger.error(f"Slack request failed: {type(e).__name__}: {e}")
+        logger.warning("Slack Webhook URL not found, please, check!")
+    if url:
+        try:
+            r = requests.post(url, json = {"text" : report}, timeout = 10)
+            r.raise_for_status()
+            logger.info("The report sent to Slack successfully")    
+        except requests.exceptions.RequestException as e:
+            logger.error(f"Slack request failed: {type(e).__name__}: {e}")
+    else:
+        logger.warning("No webhook URL — skipping Slack post")
     print(report)
 
 if __name__ == '__main__':
