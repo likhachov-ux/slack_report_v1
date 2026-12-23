@@ -3,7 +3,7 @@
 Read an orders CSV -> validate rows -> convert amounts -> aggregate paid
 orders per day -> format a Slack-style daily summary -> print it.
 
-stdlib only (csv, decimal, sys, logging). No pandas, dotenv & requests libs, added try/except and logging
+stdlib (csv, decimal, sys, logging) + requests & python-dotenv for Slack posting.
 (Sprint 2). Fill every # TODO body YOURSELF — zero LLM code.
 Pseudocode: practice/sprint01/pseudocode.md (approved by the Council 2026-11-27).
 """
